@@ -7,6 +7,7 @@ enum class ActionType
     Connetion,
     Rename,
     SubmitBluff,
+    UseHelper,
     SubmitVote,
     Disconnect,
 };

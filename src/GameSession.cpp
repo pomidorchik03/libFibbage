@@ -13,16 +13,28 @@ Player* GameSession::FindPlayerId(int playerId)
     throw std::runtime_error("Player with ID " + std::to_string(playerId) + " not found ");
 }
 
-Submission& GameSession::FindPlayerSubmission(int SubmissionId)
+Submission* GameSession::FindSubmission(int SubmissionId)
 {
     for (auto& s : roundSubmission_)
     {
         if (s.GetSubmissionId() == SubmissionId)
         {
-            return s;
+            return &s;
         }
     }
-    throw std::runtime_error("Submission not found for Submission ID");
+    return nullptr;
+}
+
+Submission* GameSession::FindPlayerSubmission(int PlayerId)
+{
+    for (auto& s : roundSubmission_)
+    {
+        if (s.GetAuthorId() == PlayerId)
+        {
+            return &s;
+        }
+    }
+    return nullptr;
 }
 
 bool GameSession::FindIdSubmission(int PlayerId)
@@ -59,6 +71,12 @@ void GameSession::ProcessPlayerInput(const int playerId, const PlayerAction play
             SwitchRoundPhase();
         }
     }
+    else if (playerAction.Type == ActionType::UseHelper)
+    {
+        Player* p = FindPlayerId(playerId); 
+        std::cout << "[GameSession::ProcessPlayerInput] Player: " << playerId << " use helper " << (playerAction.Text == "1") << std::endl;
+        p->SetPlayerUsedHelper(playerAction.Text == "1");
+    }
     else if (playerAction.Type == ActionType::SubmitVote)
     {
         if (playerAction.Text == "0")
@@ -68,14 +86,15 @@ void GameSession::ProcessPlayerInput(const int playerId, const PlayerAction play
         }
         else 
         {
-            Submission sub = FindPlayerSubmission(std::stoi(playerAction.Text));
-            sub.AddVoterId(playerId);
+            Submission* sub = FindSubmission(std::stoi(playerAction.Text));
+            sub->AddVoterId(playerId);
         }
         countVotes_++;
         std::cout << "[GameSession::ProcessPlayerInput] Votes: " << countVotes_ << " players: " << players_.size() << "\n";
         if (countVotes_ == players_.size())
         {
             SwitchRoundPhase();
+            countVotes_ = 0;
         }
 
     }
@@ -107,18 +126,22 @@ std::vector<std::tuple<int, int, int>> GameSession::CalculateScores()
     int playerId = -1;
     int scorePlayer = -1;
     int incScore = -1;
-    Submission sub;
+    Submission* sub;
     for (const auto& p : GetPlayers())
     {
         playerId = p->GetPlayerId();
         sub = FindPlayerSubmission(playerId);
-        incScore = sub.GetVoterIds().size() * round_ * DECEIVED_PLAYER_WEIGHT + p->GetPlayerIncScore();
+        if (!sub)
+        {
+            continue;
+        }
+        incScore = (p->GetPlayerUsedHelper() ? 0.5 : 1) * sub->GetVoterIds().size() * round_ * DECEIVED_PLAYER_WEIGHT + p->GetPlayerIncScore();
         scorePlayer = p->GetPlayerScore() + incScore;
 
         p->SetPlayerScore(scorePlayer);
         result.push_back(std::make_tuple(playerId, scorePlayer, incScore));
         p->SetPlayerIncScore(0);
-        std::cout << "[GameSession::CalculateScore] player ID: " << playerId << ", score player: " << scorePlayer << ", inc: " << incScore << "\n";
+        std::cout << "[GameSession::CalculateScore] player ID: " << playerId << ", score player: " << scorePlayer << ", inc: " << incScore << std::endl;
     }
     return result;
 }

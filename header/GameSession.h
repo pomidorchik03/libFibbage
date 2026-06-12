@@ -17,7 +17,7 @@ private:
     std::vector<std::unique_ptr<Player>> players_ = {};
     int currentPhase_ = 4; // 0 - ответы игроков, 1 - выборы игроков, 2 - вывод результатов, 3 - конец игры, 4 - ожидание игроков
     int countQuestion_ = 0;
-    int round_ = 0;
+    int round_ = 1;
     int nextSubmissionId_ = 1;
     int countVotes_ = 0;
     Question currentQuestion_;
@@ -51,5 +51,6 @@ public:
     Player* FindPlayerId(int playerId);
 
     private:
-    Submission& FindPlayerSubmission(int playerId);
+    Submission* FindPlayerSubmission(int playerId);
+    Submission* FindSubmission(int playerId);
 };

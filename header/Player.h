@@ -9,6 +9,7 @@ private:
     std::string playerName_;
     int playerScore_;
     int playerIncScore_;
+    bool usedHelper_;
 public:
     Player(const int playerId,const  std::string playerName);
     ~Player() = default;
@@ -27,4 +28,7 @@ public:
 
     int GetPlayerIncScore() const;
     void SetPlayerIncScore(const int playerIncScore);
+
+    bool GetPlayerUsedHelper() const;
+    void SetPlayerUsedHelper(const bool playerUsedHepler);
 };

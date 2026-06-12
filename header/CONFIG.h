@@ -1,6 +1,6 @@
 #pragma once
 
-const int INIT_ROUND = 0;
+const int INIT_ROUND = 1;
 const int CORRECT_ANSWER_WEIGHT = 1000;
 const int DECEIVED_PLAYER_WEIGHT = 500;
 

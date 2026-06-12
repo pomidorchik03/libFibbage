@@ -51,3 +51,13 @@ void Player::SetPlayerIncScore(const int playerIncScore)
 {
     playerIncScore_ = playerIncScore_;
 }
+
+bool Player::GetPlayerUsedHelper() const
+{
+    return usedHelper_;
+}
+
+void Player::SetPlayerUsedHelper(const bool playerUsedHepler)
+{
+    usedHelper_ = playerUsedHepler;
+}
